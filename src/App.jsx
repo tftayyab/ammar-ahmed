@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Instagram, Mail, Play, Sparkles } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -162,9 +162,9 @@ function Footer() {
 }
 
 export default function App() {
+  const [progress, setProgress] = useState(0);
   const [introVisible, setIntroVisible] = useState(true);
   const [introCycle, setIntroCycle] = useState(0);
-  const progressBarRef = useRef(null);
   const finishIntro = useCallback(() => setIntroVisible(false), []);
   const replayIntro = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -179,23 +179,15 @@ export default function App() {
     return () => { document.body.style.overflow = previousOverflow; };
   }, [introVisible]);
 
-  // Update the tiny progress indicator without re-rendering the complete page
-  // (and its WebGL canvas) on every scroll event.
   useEffect(() => {
-    let frame = 0;
     const updateProgress = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-        progressBarRef.current?.style.setProperty('transform', `scaleX(${progress})`);
-      });
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
     };
     updateProgress();
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
     return () => {
-      cancelAnimationFrame(frame);
       window.removeEventListener('scroll', updateProgress);
       window.removeEventListener('resize', updateProgress);
     };
@@ -207,202 +199,202 @@ export default function App() {
 
     const media = gsap.matchMedia();
     const context = gsap.context(() => {
-      // Desktop keeps the editorial scroll chapters. Smaller screens use a
-      // natural-flow layout and simple reveals, so content never gets pinned
-      // into a viewport that is too short for it.
-      media.add('(min-width: 1025px)', () => {
+      // Scroll-driven motion should finish before the section releases the
+      // visitor.  The empty tail tween creates a short, intentional pause at
+      // the completed state instead of letting the page immediately rush on.
+      const scrollToWithHold = (target, vars, hold = 0.14) => {
+        const { scrollTrigger, ...tweenVars } = vars;
+        const timeline = gsap.timeline({ scrollTrigger });
+        timeline.to(target, { ...tweenVars, duration: tweenVars.duration ?? 0.5 });
+        timeline.to({}, { duration: hold, ease: 'none' });
+        return timeline;
+      };
+
+      const scrollFromToWithHold = (target, fromVars, vars, hold = 0.14) => {
+        const { scrollTrigger, ...tweenVars } = vars;
+        const timeline = gsap.timeline({ scrollTrigger });
+        timeline.fromTo(target, fromVars, { ...tweenVars, duration: tweenVars.duration ?? 0.5 });
+        timeline.to({}, { duration: hold, ease: 'none' });
+        return timeline;
+      };
+
+      media.add({
+        desktop: '(min-width: 901px)',
+        mobile: '(max-width: 900px)',
+      }, () => {
+
+        // Every ordinary reveal follows the visitor's scroll in both directions.
         gsap.utils.toArray('[data-reveal]:not([data-scroll-controlled])').forEach((element) => {
-          gsap.fromTo(element,
-            { autoAlpha: 0, y: 24 },
+          scrollFromToWithHold(element,
+            { autoAlpha: 0, y: 34, filter: 'blur(5px)' },
             {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.7,
-              ease: 'power2.out',
+              autoAlpha: 1, y: 0, filter: 'blur(0px)', ease: 'none',
               scrollTrigger: {
                 trigger: element,
-                start: 'top 92%',
-                toggleActions: 'play none none reverse',
+                start: 'top 94%',
+                end: 'top 62%',
+                scrub: 0.85,
+                invalidateOnRefresh: true,
               },
             },
           );
         });
 
-        gsap.to('.hero-landscape', {
-          yPercent: 8,
-          scale: 1.08,
-          ease: 'none',
-          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.7 },
+        // The opening landscape and architectural details move at different depths.
+        scrollToWithHold('.hero-landscape', {
+          yPercent: 13, scale: 1.12, ease: 'none',
+          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 },
         });
-        gsap.to('.hero-copy', {
-          y: -44,
-          ease: 'none',
-          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.7 },
+        scrollToWithHold('.hero-copy', {
+          y: -82, ease: 'none',
+          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 },
         });
-        gsap.to('.story-arch', {
-          y: -34,
-          rotate: 5,
-          ease: 'none',
-          scrollTrigger: { trigger: '.story-composition', start: 'top bottom', end: 'bottom top', scrub: 0.8 },
-        });
-        gsap.to('.story-composition-texture', {
-          yPercent: 6,
-          rotate: -5,
-          ease: 'none',
+        scrollToWithHold('.story-arch', {
+          y: -58, rotate: 8, ease: 'none',
           scrollTrigger: { trigger: '.story-composition', start: 'top bottom', end: 'bottom top', scrub: 0.9 },
         });
-        gsap.to('.interlude-orbit-one', {
-          rotation: 250,
-          ease: 'none',
-          scrollTrigger: { trigger: '.interlude-section', start: 'top bottom', end: 'bottom top', scrub: 0.9 },
+        scrollToWithHold('.story-composition-texture', {
+          yPercent: 10, rotate: -10, ease: 'none',
+          scrollTrigger: { trigger: '.story-composition', start: 'top bottom', end: 'bottom top', scrub: 1.2 },
         });
-        gsap.to('.interlude-orbit-two', {
-          rotation: -190,
-          ease: 'none',
+        scrollToWithHold('.interlude-orbit-one', {
+          rotation: 310, ease: 'none',
           scrollTrigger: { trigger: '.interlude-section', start: 'top bottom', end: 'bottom top', scrub: 1 },
         });
+        scrollToWithHold('.interlude-orbit-two', {
+          rotation: -240, ease: 'none',
+          scrollTrigger: { trigger: '.interlude-section', start: 'top bottom', end: 'bottom top', scrub: 1.2 },
+        });
 
+        // Reels and lecture tiles rise into view as the visitor reaches each one.
         gsap.utils.toArray('.reel-card, .reel-empty-card, .lecture-tile, .lecture-empty-state').forEach((element) => {
-          gsap.fromTo(element,
-            { autoAlpha: 0, y: 28, scale: 0.985 },
+          scrollFromToWithHold(element,
+            { autoAlpha: 0, y: 42, scale: 0.97 },
             {
-              autoAlpha: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.7,
-              ease: 'power2.out',
-              scrollTrigger: { trigger: element, start: 'top 92%', toggleActions: 'play none none reverse' },
+              autoAlpha: 1, y: 0, scale: 1, ease: 'none',
+              scrollTrigger: { trigger: element, start: 'top 94%', end: 'top 66%', scrub: 0.8 },
             },
           );
         });
 
-        // Calligraphy chapter: a clean crossfade with no expensive blur filters.
+        // Start with the empty parchment cards, then crossfade the calligraphy
+        // onto them as one complete image. Nothing is wiped or revealed from an edge.
         gsap.set('.calligraphy-art-blank-layer', { autoAlpha: 1 });
-        gsap.set('.calligraphy-art-written', { autoAlpha: 0 });
+        gsap.set('.calligraphy-art-written', {
+          autoAlpha: 0,
+          filter: 'none',
+        });
         const calligraphyTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: '.calligraphy-section',
             start: 'top top',
-            end: '+=115%',
+            end: '+=145%',
             pin: true,
-            scrub: 0.8,
+            scrub: 1.15,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
         calligraphyTimeline
-          .to('.calligraphy-art-written', { autoAlpha: 1, ease: 'none', duration: 1 }, 0.22)
-          .to('.calligraphy-art-blank-layer', { autoAlpha: 0, ease: 'none', duration: 1 }, 0.22);
+          .to('.calligraphy-art-written', { autoAlpha: 1, filter: 'none', ease: 'none', duration: 0.95 }, 0.28)
+          .to('.calligraphy-art-blank-layer', { autoAlpha: 0, ease: 'none', duration: 0.95 }, 0.28)
+          .to({}, { duration: 0.28, ease: 'none' });
 
-        // Talbiyah artwork: keep the layered reveal, but limit costly filters.
-        gsap.set('.painting-copy .painting-kicker, .painting-copy h2, .painting-intro', { autoAlpha: 0, y: 18 });
-        gsap.set('.painting-layer-base', { autoAlpha: 0, scale: 1.025 });
-        gsap.set('.painting-layer-cliff', { autoAlpha: 0, y: 14 });
-        gsap.set('.painting-layer-pilgrim', { autoAlpha: 0, y: 16, scale: 0.94 });
-        gsap.set('.painting-layer-calligraphy', { autoAlpha: 0, clipPath: 'inset(0 100% 0 0)' });
-        gsap.set('.painting-layer-order li, .painting-text-link', { autoAlpha: 0, y: 10 });
+        // A longer, pinned painting sequence: ground -> cliff -> pilgrim -> words -> brush.
+        gsap.set('.painting-copy .painting-kicker, .painting-copy h2, .painting-intro', { autoAlpha: 0, y: 24 });
+        gsap.set('.painting-layer-base', { autoAlpha: 0, scale: 1.045, filter: 'brightness(.78) saturate(.78)' });
+        gsap.set('.painting-layer-cliff', { autoAlpha: 0, clipPath: 'inset(100% 0 0 0)', y: 18, filter: 'blur(7px) saturate(.76)' });
+        gsap.set('.painting-layer-pilgrim', { autoAlpha: 0, y: 22, scale: 0.88, filter: 'blur(5px) brightness(1.12)' });
+        gsap.set('.painting-layer-calligraphy', { autoAlpha: 0, clipPath: 'inset(0 100% 0 0)', x: -14, filter: 'blur(7px)' });
+        gsap.set('.painting-layer-order li, .painting-text-link', { autoAlpha: 0, y: 14, x: -10 });
         gsap.set('.painting-brush-group path', { strokeDasharray: 1000, strokeDashoffset: 1000 });
         gsap.set('.painting-brush-flecks, .painting-artwork-caption', { autoAlpha: 0 });
         const paintingTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: '.umrah-painting-section',
             start: 'top top',
-            end: '+=170%',
+            end: '+=205%',
             pin: true,
-            scrub: 0.9,
+            scrub: 1.25,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
         paintingTimeline
-          .to('.painting-copy .painting-kicker', { autoAlpha: 1, y: 0, duration: 0.35, ease: 'none' }, 0)
-          .to('.painting-copy h2', { autoAlpha: 1, y: 0, duration: 0.42, ease: 'none' }, 0.05)
-          .to('.painting-intro', { autoAlpha: 1, y: 0, duration: 0.42, ease: 'none' }, 0.12)
-          .to('.painting-layer-base', { autoAlpha: 1, scale: 1, duration: 0.55, ease: 'none' }, 0.08)
-          .to('.painting-layer-order li:nth-child(1)', { autoAlpha: 1, y: 0, duration: 0.3, ease: 'none' }, 0.18)
-          .to('.painting-layer-cliff', { autoAlpha: 1, y: 0, duration: 0.65, ease: 'none' }, 0.65)
-          .to('.painting-layer-order li:nth-child(2)', { autoAlpha: 1, y: 0, duration: 0.3, ease: 'none' }, 0.82)
-          .to('.painting-layer-pilgrim', { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, ease: 'none' }, 1.35)
-          .to('.painting-layer-order li:nth-child(3)', { autoAlpha: 1, y: 0, duration: 0.28, ease: 'none' }, 1.5)
-          .to('.painting-layer-calligraphy', { autoAlpha: 1, clipPath: 'inset(0 0% 0 0)', duration: 0.66, ease: 'none' }, 1.95)
-          .to('.painting-layer-order li:nth-child(4)', { autoAlpha: 1, y: 0, duration: 0.28, ease: 'none' }, 2.1)
-          .to('.painting-brush-shadow, .painting-brush-core, .painting-brush-bristles', { strokeDashoffset: 0, duration: 0.8, ease: 'none', stagger: 0.04 }, 2.65)
-          .to('.painting-brush-flecks', { autoAlpha: 0.84, duration: 0.22, ease: 'none' }, 3.25)
-          .to('.painting-artwork-caption', { autoAlpha: 1, duration: 0.25, ease: 'none' }, 3.3)
-          .to('.painting-text-link', { autoAlpha: 1, y: 0, duration: 0.3, ease: 'none' }, 3.4);
+          .to('.painting-copy .painting-kicker', { autoAlpha: 1, y: 0, duration: 0.42, ease: 'none' }, 0)
+          .to('.painting-copy h2', { autoAlpha: 1, y: 0, duration: 0.5, ease: 'none' }, 0.06)
+          .to('.painting-intro', { autoAlpha: 1, y: 0, duration: 0.5, ease: 'none' }, 0.15)
+          .to('.painting-layer-base', { autoAlpha: 1, scale: 1, filter: 'brightness(1) saturate(1)', duration: 0.62, ease: 'none' }, 0.06)
+          .to('.painting-layer-order li:nth-child(1)', { autoAlpha: 1, x: 0, y: 0, duration: 0.35, ease: 'none' }, 0.2)
+          .to('.painting-layer-cliff', { autoAlpha: 1, clipPath: 'inset(0% 0 0 0)', y: 0, filter: 'blur(0px) saturate(1)', duration: 0.78, ease: 'none' }, 0.72)
+          .to('.painting-layer-order li:nth-child(2)', { autoAlpha: 1, x: 0, y: 0, duration: 0.34, ease: 'none' }, 0.93)
+          .to('.painting-layer-pilgrim', { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px) brightness(1)', duration: 0.54, ease: 'none' }, 1.55)
+          .to('.painting-layer-order li:nth-child(3)', { autoAlpha: 1, x: 0, y: 0, duration: 0.32, ease: 'none' }, 1.72)
+          .to('.painting-layer-calligraphy', { autoAlpha: 1, clipPath: 'inset(0 0% 0 0)', x: 0, filter: 'blur(0px)', duration: 0.72, ease: 'none' }, 2.24)
+          .to('.painting-layer-order li:nth-child(4)', { autoAlpha: 1, x: 0, y: 0, duration: 0.32, ease: 'none' }, 2.42)
+          .to('.painting-brush-shadow, .painting-brush-core, .painting-brush-bristles', { strokeDashoffset: 0, duration: 0.9, ease: 'none', stagger: 0.05 }, 3.05)
+          .to('.painting-brush-flecks', { autoAlpha: 0.84, duration: 0.25, ease: 'none' }, 3.73)
+          .to('.painting-artwork-caption', { autoAlpha: 1, y: 0, duration: 0.3, ease: 'none' }, 3.8)
+          .to('.painting-text-link', { autoAlpha: 1, x: 0, y: 0, duration: 0.35, ease: 'none' }, 3.9)
+          .to({}, { duration: 0.38, ease: 'none' });
 
-        // Ornament turns gently while its description moves into view.
-        gsap.set('.ornament-experience-text', { autoAlpha: 0, y: 22 });
+        // A restrained half-turn of the ornament is driven only by page scroll.
+        gsap.set('.ornament-experience-text', { autoAlpha: 0, y: 30 });
         const ornamentTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: '.ornament-experience',
             start: 'top top',
-            end: '+=155%',
+            end: '+=190%',
             pin: true,
-            scrub: 0.9,
+            scrub: 1.2,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
         ornamentTimeline
-          .to('.ornament-experience-visual img', { rotation: 180, ease: 'none', duration: 1.8 }, 0)
-          .to('.ornament-visual-halo', { rotation: -90, scale: 1.025, ease: 'none', duration: 1.8 }, 0)
-          .to('.ornament-experience-text', { autoAlpha: 1, y: 0, ease: 'none', duration: 0.55 }, 0.2);
+          .to('.ornament-experience-visual img', { rotation: 180, ease: 'none', duration: 2.1 }, 0)
+          .to('.ornament-visual-halo', { rotation: -90, scale: 1.035, ease: 'none', duration: 2.1 }, 0)
+          .to('.ornament-experience-text', { autoAlpha: 1, y: 0, ease: 'none', duration: 0.62 }, 0.18)
+          .to({}, { duration: 0.38, ease: 'none' });
 
-        // The 3D lantern remains available behind its SVG fallback while WebGL
-        // starts. Scroll progress controls its glow without a page re-render.
-        gsap.set('.lantern-copy', { autoAlpha: 0, y: 22 });
+        // The lantern is shown first in the dark; its inner light ignites before its story appears.
+        gsap.set('.lantern-copy', { autoAlpha: 0, y: 28 });
+        gsap.set('.lantern-fallback-art', { opacity: 0.22 });
         gsap.set('.lantern-stage-top, .lantern-stage-bottom', { autoAlpha: 0 });
         const lanternSection = document.querySelector('.lantern-section');
+        let lanternHoldStart = 1;
         const lanternTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: '.lantern-section',
             start: 'top top',
-            end: '+=115%',
+            end: '+=135%',
             pin: true,
-            scrub: 0.85,
+            scrub: 1.1,
             anticipatePin: 1,
             invalidateOnRefresh: true,
-            onUpdate: (self) => lanternSection?.style.setProperty('--lantern-light-progress', self.progress.toFixed(3)),
+            onUpdate: (self) => lanternSection?.style.setProperty('--lantern-light-progress', Math.min(self.progress / lanternHoldStart, 1).toFixed(3)),
           },
         });
         lanternTimeline
-          .to('.lantern-copy', { autoAlpha: 1, y: 0, ease: 'none', duration: 0.55 }, 0.72)
-          .to('.lantern-stage-top, .lantern-stage-bottom', { autoAlpha: 1, ease: 'none', duration: 0.25 }, 0.66);
+          .to('.lantern-fallback-art', { opacity: 0.82, ease: 'none', duration: 0.72 }, 0.38)
+          .to('.lantern-copy', { autoAlpha: 1, y: 0, ease: 'none', duration: 0.55 }, 0.86)
+          .to('.lantern-stage-top, .lantern-stage-bottom', { autoAlpha: 1, ease: 'none', duration: 0.25 }, 0.78);
+        const lanternVisualDuration = lanternTimeline.duration();
+        lanternTimeline.to({}, { duration: 0.32, ease: 'none' });
+        lanternHoldStart = lanternVisualDuration / lanternTimeline.duration();
 
-        gsap.to('.outro-ornament', {
-          rotation: 18,
-          scale: 1.035,
-          ease: 'none',
-          scrollTrigger: { trigger: '.outro-section', start: 'top bottom', end: 'bottom top', scrub: 0.9 },
+        // The closing chapter rises from the textured ground as the visitor reaches it.
+        scrollToWithHold('.outro-ornament', {
+          rotation: 20, scale: 1.05, ease: 'none',
+          scrollTrigger: { trigger: '.outro-section', start: 'top bottom', end: 'bottom top', scrub: 1.1 },
         });
-      });
 
-      media.add('(max-width: 1024px)', () => {
-        // Compact screens: natural document flow, no pinned sections, no blur,
-        // and short opacity/position reveals that stay readable at every height.
-        gsap.utils.toArray('[data-reveal]:not([data-scroll-controlled])').forEach((element) => {
-          gsap.fromTo(element,
-            { autoAlpha: 0, y: 16 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.55,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: element,
-                start: 'top 94%',
-                toggleActions: 'play none none reverse',
-              },
-            },
-          );
-        });
+        return () => {};
       });
+      gsap.delayedCall(0.35, () => ScrollTrigger.refresh());
     });
 
-    const refreshCall = gsap.delayedCall(0.3, () => ScrollTrigger.refresh());
     return () => {
-      refreshCall.kill();
       media.revert();
       context.revert();
     };
@@ -410,49 +402,49 @@ export default function App() {
 
   return (
     <>
-      <IntroReveal visible={introVisible} cycle={introCycle} onComplete={finishIntro} />
-      <div className="app-shell">
-        <div className="scroll-progress"><span ref={progressBarRef} /></div>
-        <Navbar />
-        <main>
-          <Hero />
-          <StorySection />
-          <Interlude />
-          <ReelsSection />
-          <LectureSection />
-          <section className="calligraphy-section section-pad" id="calligraphy" aria-label="Islamic calligraphy collection">
-            <div className="calligraphy-section-heading" data-reveal>
-              <span className="eyebrow">WORDS OF REMEMBRANCE</span>
-              <h2>Words to <em>return to.</em></h2>
-              <p>Short reminders, prayers, and verses gathered in the beauty of Arabic calligraphy.</p>
-            </div>
-            <div className="calligraphy-art" data-calligraphy-stage role="img" aria-label="Calligraphy artwork with meaningful Islamic Arabic phrases">
-              <div className="calligraphy-art-blank-layer">
-                <div className="blank-card-fallback" aria-hidden="true">
-                  {Array.from({ length: 13 }, (_, index) => <span key={index} />)}
-                </div>
-                <img
-                  className="calligraphy-art-blank"
-                  src="/assets/blank-card-collage.png"
-                  alt=""
-                  aria-hidden="true"
-                  loading="eager"
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.style.display = 'none';
-                  }}
-                />
+    <IntroReveal visible={introVisible} cycle={introCycle} onComplete={finishIntro} />
+    <div className="app-shell">
+      <div className="scroll-progress"><span style={{ transform: `scaleX(${progress / 100})` }} /></div>
+      <Navbar />
+      <main>
+        <Hero />
+        <StorySection />
+        <Interlude />
+        <ReelsSection />
+        <LectureSection />
+        <section className="calligraphy-section section-pad" id="calligraphy" aria-label="Islamic calligraphy collection">
+          <div className="calligraphy-section-heading" data-reveal>
+            <span className="eyebrow">WORDS OF REMEMBRANCE</span>
+            <h2>Words to <em>return to.</em></h2>
+            <p>Short reminders, prayers, and verses gathered in the beauty of Arabic calligraphy.</p>
+          </div>
+          <div className="calligraphy-art" data-calligraphy-stage role="img" aria-label="Empty parchment cards that gently crossfade into the calligraphy artwork">
+            <div className="calligraphy-art-blank-layer">
+              <div className="blank-card-fallback" aria-hidden="true">
+                {Array.from({ length: 13 }, (_, index) => <span key={index} />)}
               </div>
-              <img className="calligraphy-art-written" src="/assets/calligraphy-collage.png" alt="Pinned parchment cards displaying meaningful Islamic Arabic phrases in calligraphy" loading="eager" />
+              <img
+                className="calligraphy-art-blank"
+                src="/assets/blank-card-collage.png"
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.style.display = 'none';
+                }}
+              />
             </div>
-          </section>
-          <UmrahPaintingSection />
-          <OrnamentExperience onReplay={replayIntro} />
-          <LanternExperience />
-          <AboutOutro />
-        </main>
-        <Footer />
-      </div>
+            <img className="calligraphy-art-written" src="/assets/calligraphy-collage.png" alt="Pinned parchment cards displaying meaningful Islamic Arabic phrases in calligraphy" loading="eager" />
+          </div>
+        </section>
+        <UmrahPaintingSection />
+        <OrnamentExperience onReplay={replayIntro} />
+        <LanternExperience />
+        <AboutOutro />
+      </main>
+      <Footer />
+    </div>
     </>
   );
 }

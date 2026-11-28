@@ -70,11 +70,3 @@ This project is configured for Netlify in `netlify.toml`:
 Run `npm install` and `npm run build` locally. Then drag the generated `dist` folder into Netlify's manual deploy area. Upload the contents of `dist`, not the whole source project.
 
 Do not commit `.env` files or private credentials. Add any required public build-time variables in Netlify's **Site configuration → Environment variables** and reference them through `import.meta.env` in the Vite app.
-
-## Responsive and performance notes
-
-- Tablet and phone layouts use natural document flow; the artwork sections are not pinned to a one-screen height, so headings and full images can expand without being clipped.
-- The mobile navigation is a separate full-screen menu with keyboard Escape support.
-- The 3D lantern runtime is split into its own production chunk and only loads as the visitor approaches the lantern section. The illustrated lantern remains visible while WebGL loads and on browsers where WebGL cannot start.
-- The lantern uses a lower pixel ratio on compact screens, avoids real-time shadow maps, and does not measure layout inside its per-frame animation loop.
-- The scroll progress indicator updates directly in the DOM, avoiding whole-page React renders during scrolling.
