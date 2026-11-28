@@ -28,15 +28,42 @@ export const reelCategories = ['All', 'Talks', 'History', 'Reflections', 'Ahlul 
 // Add one object per reel. The site intentionally starts without invented videos.
 export const reels = [
   // Example:
-  // {
-  //   id: 'reel-01',
-  //   title: 'Your reel title',
-  //   category: 'Reflections',
-  //   duration: 'SHORT VIDEO',
-  //   poster: '/media/reels/reel-01-cover.jpg', // optional
-  //   videoSrc: '/media/reels/reel-01.mp4',     // optional muted preview
-  //   instagramUrl: 'https://www.instagram.com/reel/REEL_ID/',
-  // },
+   {
+     id: 'reel-01',
+     title: 'Your reel title',
+     category: 'Reflections',
+     duration: 'SHORT VIDEO',
+     poster: '/media/reels/reel-01-cover.jpg', // optional
+     videoSrc: '/media/reels/reel-01.mp4',     // optional muted preview
+     instagramUrl: 'https://www.instagram.com/share/BAglPc2E_z',
+   },
+   {
+     id: 'reel-01',
+     title: 'Your reel title',
+     category: 'Reflections',
+     duration: 'SHORT VIDEO',
+     poster: '/media/reels/reel-01-cover.jpg', // optional
+     videoSrc: '/media/reels/reel-01.mp4',     // optional muted preview
+     instagramUrl: 'https://www.instagram.com/share/BAglPc2E_z',
+   },
+   {
+     id: 'reel-01',
+     title: 'Your reel title',
+     category: 'Reflections',
+     duration: 'SHORT VIDEO',
+     poster: '/media/reels/reel-01-cover.jpg', // optional
+     videoSrc: '/media/reels/reel-01.mp4',     // optional muted preview
+     instagramUrl: 'https://www.instagram.com/share/BAglPc2E_z',
+   },
+   {
+     id: 'reel-01',
+     title: 'Your reel title',
+     category: 'Reflections',
+     duration: 'SHORT VIDEO',
+     poster: '/media/reels/reel-01-cover.jpg', // optional
+     videoSrc: '/media/reels/reel-01.mp4',     // optional muted preview
+     instagramUrl: 'https://www.instagram.com/share/BAglPc2E_z',
+   },
 ];
 
 // Each collection becomes a tab. Add lectures to its lectures array.
