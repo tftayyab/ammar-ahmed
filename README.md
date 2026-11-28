@@ -48,3 +48,25 @@ To use a different image in the top banner on phones/tablets:
 ## Reels added through collection links
 
 The recommended approach is to add individual items to the `reels` array. If `reels` is empty, any collection with a top-level `instagramUrl` is also shown in the Reels shelf as a linked card. A local `videoSrc` must point to a real MP4/WebM file in `public/`; the example path `your-file.mp4` is treated as a placeholder and is not loaded as a video. Repeated Instagram URLs are shown only once. Collection-level links do not create lecture cards; add individual objects to a collection's `lectures` array for those.
+
+## Deploy to Netlify
+
+This project is configured for Netlify in `netlify.toml`:
+
+- Build command: `npm run build`
+- Publish directory: `dist`
+- Node.js: 20
+
+### Deploy by connecting GitHub
+
+1. Push this project to a GitHub repository.
+2. In Netlify, choose **Add new site → Import an existing project**.
+3. Select GitHub and authorize Netlify if prompted.
+4. Choose this repository. Netlify will read the build settings from `netlify.toml`.
+5. Click **Deploy**. Future pushes to the connected branch trigger new deployments automatically.
+
+### Deploy manually
+
+Run `npm install` and `npm run build` locally. Then drag the generated `dist` folder into Netlify's manual deploy area. Upload the contents of `dist`, not the whole source project.
+
+Do not commit `.env` files or private credentials. Add any required public build-time variables in Netlify's **Site configuration → Environment variables** and reference them through `import.meta.env` in the Vite app.

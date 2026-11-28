@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Volume2, VolumeX, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
 import { lectureCollections, reelCategories, reels } from '../data/content';
 
 function ReelCard({ reel, index }) {
@@ -21,7 +21,6 @@ function ReelCard({ reel, index }) {
         <div className="reel-shade" />
         {isLinked && <a className="reel-click-area" href={reel.instagramUrl} target="_blank" rel="noreferrer" aria-label={`Open ${reel.title} on Instagram`} />}
         <span className="reel-number">{String(index + 1).padStart(2, '0')}</span>
-        <span className="reel-play"><Play size={17} fill="currentColor" /></span>
         {hasVideo && (
           <button className="reel-sound" type="button" aria-label={muted ? 'Unmute video preview' : 'Mute video preview'} onClick={() => setMuted(!muted)}>
             {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}

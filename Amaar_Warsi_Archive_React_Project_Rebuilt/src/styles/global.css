@@ -54,7 +54,7 @@ img, video { display: block; max-width: 100%; }
 
 /* Opening scene */
 .hero { min-height: 760px; height: min(100svh, 1060px); position: relative; isolation: isolate; padding: 88px clamp(22px, 8.5vw, 130px) 68px; display: flex; align-items: center; overflow: hidden; color: #f0e8d9; background: #171b17; }
-.hero-landscape { position: absolute; inset: -4% 0; z-index: -3; background-image: url('/assets/hero-desert.webp'); background-size: cover; background-position: 57% 52%; transform: scale(1.03); will-change: transform; }
+.hero-landscape { position: absolute; inset: -4% 0; z-index: -3; background-image: url('/assets/hero-desert.png'); background-size: cover; background-position: 57% 52%; transform: scale(1.03); will-change: transform; }
 .hero-vignette { position: absolute; z-index: -2; inset: 0; background: linear-gradient(90deg, rgba(11,18,15,.96) 0%, rgba(17,20,17,.88) 29%, rgba(20,20,17,.43) 57%, rgba(20,20,17,.1) 100%), linear-gradient(0deg, rgba(8,15,12,.75), transparent 31%, rgba(11,15,13,.25)); }
 .hero-grain, .outro-texture { position: absolute; inset: 0; z-index: -1; opacity: .12; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"); }
 .hero-topline, .hero-bottomline { position: absolute; left: clamp(22px, 5vw, 76px); right: clamp(22px, 5vw, 76px); display: flex; justify-content: space-between; align-items: center; color: rgba(231, 216, 190, .66); font-size: 8px; letter-spacing: .22em; }

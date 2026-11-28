@@ -31,7 +31,7 @@ function Hero() {
         className="hero-landscape"
         aria-hidden="true"
         style={{
-          '--hero-desktop-image': `url("${siteConfig.heroImage || '/assets/hero-desert.webp'}")`,
+          '--hero-desktop-image': `url("${siteConfig.heroImage || '/assets/hero-desert.png'}")`,
           ...(siteConfig.mobileHeroImage ? { '--hero-mobile-image': `url("${siteConfig.mobileHeroImage}")` } : {}),
         }}
       />
