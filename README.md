@@ -1,6 +1,6 @@
 # The Amaar Archive
 
-A cinematic, editorial React + Vite website for Syed Amaar Ahmed Rizvi Warsi.
+A responsive, editorial React + Vite archive for Syed Amaar Ahmed Rizvi Warsi. The site keeps its scroll-led visual language while organizing the experience into five focused routes.
 
 ## Run locally
 
@@ -13,60 +13,40 @@ npm run dev
 
 Create a production build with `npm run build`; preview it with `npm run preview`.
 
-## Key sections
+## Pages
 
-- Hero and story introduction
-- Horizontal reels and lecture collections
-- Words of remembrance: a scroll-driven transition from the text-free card collage to the calligraphy collage
-- Layered Talbiyah painting
-- Rotating Islamic circular ornament
-- Interactive 3D lantern with a full-section light bloom
+- `/` — Home: archive introduction, short-form video shelf, and page directory.
+- `/lecture` — Lecture: collection tabs and the long-form lecture library.
+- `/about` — About: archive context, profile artwork, and the collection's guiding principles.
+- `/work` — Work: the visual archive, including the horizontal scrollytelling gallery and clickable artwork viewer.
+- `/extra` — Extra: the calligraphy transition, layered Talbiyah painting, rotating ornament, lantern experience, and closing chapter.
 
-## Media assets
+Each page has its own component under `src/pages/`. Shared page sections and navigation live in `src/components/`.
 
-Place site artwork in `public/assets/`. The calligraphy transition expects:
+## Add content
 
-- `blank-card-collage.png` — clean, text-free card collage shown first
-- `calligraphy-collage.png` — calligraphy version progressively revealed over it
+Update profile details, social links, reels, and lecture collections in `src/data/content.js`.
 
-The supplied archive contained `calligraphy-collage.png` but did not include `blank-card-collage.png`. Until that exact file is added, the page falls back to a softened version of the calligraphy artwork for the opening state. No replacement artwork is generated.
+- Add reel video files to `public/media/reels/`.
+- Add lecture media to `public/media/lectures/`.
+- Set `videoSrc` to a local MP4/WebM file and `instagramUrl` / `watchUrl` to the original source link.
+- Add an item to a `lectureCollections[].lectures` array to populate the Lecture page.
 
+The supplied archive contains one local reel video. Lecture collections are structured and ready for real lecture entries; no sample lecture titles or media are fabricated.
 
-## Content
+## Responsive and motion behavior
 
-Update profile details, social links, reels and lecture collections in `src/data/content.js`. Put reel videos and covers in `public/media/reels/` and lecture media in `public/media/lectures/`.
-
-
-## Separate mobile hero image
-
-To use a different image in the top banner on phones/tablets:
-
-1. Add the image file to `public/assets/` (for example, `public/assets/hero-mobile.webp`).
-2. In `src/data/content.js`, set `siteConfig.mobileHeroImage` to `'/assets/hero-mobile.webp'`.
-3. Leave `siteConfig.heroImage` as the desktop image. Set `mobileHeroImage` back to an empty string to reuse the desktop image on mobile.
-
-## Reels added through collection links
-
-The recommended approach is to add individual items to the `reels` array. If `reels` is empty, any collection with a top-level `instagramUrl` is also shown in the Reels shelf as a linked card. A local `videoSrc` must point to a real MP4/WebM file in `public/`; the example path `your-file.mp4` is treated as a placeholder and is not loaded as a video. Repeated Instagram URLs are shown only once. Collection-level links do not create lecture cards; add individual objects to a collection's `lectures` array for those.
+- The navigation collapses to a touch-friendly menu on smaller screens.
+- The Work gallery uses horizontal scrolling on mobile and a pinned horizontal scrollytelling sequence on wider screens.
+- Scroll-driven sections respect `prefers-reduced-motion` and use mobile-specific layouts.
+- The hero and large Extra artwork use optimized WebP assets to reduce transfer size while retaining the original PNG sources.
 
 ## Deploy to Netlify
 
-This project is configured for Netlify in `netlify.toml`:
+This project is configured for Netlify:
 
 - Build command: `npm run build`
 - Publish directory: `dist`
 - Node.js: 20
 
-### Deploy by connecting GitHub
-
-1. Push this project to a GitHub repository.
-2. In Netlify, choose **Add new site → Import an existing project**.
-3. Select GitHub and authorize Netlify if prompted.
-4. Choose this repository. Netlify will read the build settings from `netlify.toml`.
-5. Click **Deploy**. Future pushes to the connected branch trigger new deployments automatically.
-
-### Deploy manually
-
-Run `npm install` and `npm run build` locally. Then drag the generated `dist` folder into Netlify's manual deploy area. Upload the contents of `dist`, not the whole source project.
-
-Do not commit `.env` files or private credentials. Add any required public build-time variables in Netlify's **Site configuration → Environment variables** and reference them through `import.meta.env` in the Vite app.
+The Netlify redirect configuration supports direct visits to `/lecture`, `/about`, `/work`, and `/extra`.

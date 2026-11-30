@@ -1,9 +1,24 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
 import { lectureCollections, reelCategories, reels } from '../data/content';
 
 function ReelCard({ reel, index }) {
   const [muted, setMuted] = useState(true);
+  const videoRef = useRef(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      video.play().catch(() => {});
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    }, { rootMargin: '120px', threshold: 0.15 });
+    observer.observe(video);
+    return () => { observer.disconnect(); video.pause(); };
+  }, []);
   const hasVideo = Boolean(reel.videoSrc);
   const hasPoster = Boolean(reel.poster);
   const isLinked = Boolean(reel.instagramUrl);
@@ -12,7 +27,7 @@ function ReelCard({ reel, index }) {
     <article className={`reel-card reel-card-${index % 4} ${isLinked ? 'is-linked' : ''}`}>
       <div className="reel-media">
         {hasVideo ? (
-          <video src={reel.videoSrc} poster={reel.poster || undefined} autoPlay muted={muted} loop playsInline preload="metadata" />
+          <video ref={videoRef} src={reel.videoSrc} poster={reel.poster || undefined} muted={muted} loop playsInline preload="none" />
         ) : hasPoster ? (
           <img src={reel.poster} alt="" loading="lazy" />
         ) : (

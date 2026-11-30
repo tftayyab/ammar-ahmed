@@ -15,8 +15,8 @@ export const siteConfig = {
   shortName: 'Amaar Warsi',
   eyebrow: 'A DIGITAL ARCHIVE',
   intro: 'A space to explore talks, revisit ideas, and spend time with stories worth remembering.',
-  heroImage: '/assets/hero-desert.png',
-  mobileHeroImage: '/assets/mobileHeroImage.png', // Add a separate image path here, e.g. '/assets/hero-mobile.webp'.
+  heroImage: '/assets/hero-desert-optimized.webp',
+  mobileHeroImage: '/assets/mobileHeroImage-optimized.webp', // Add a separate image path here, e.g. '/assets/hero-mobile.webp'.
   instagramUrl: '', // Paste the official Instagram profile URL here.
   youtubeUrl: '',
   contactEmail: '',
@@ -27,43 +27,14 @@ export const reelCategories = ['All', 'Talks', 'History', 'Reflections', 'Ahlul 
 
 // Add one object per reel. The site intentionally starts without invented videos.
 export const reels = [
-  // Example:
-   {
-     id: 'reel-01',
-     title: 'Your reel title',
-     category: 'Reflections',
-     duration: 'SHORT VIDEO',
-     poster: '/media/reels/reel-01-cover.jpg', // optional
-     videoSrc: '/media/reels/reel-01.mp4',     // optional muted preview
-     instagramUrl: 'https://www.instagram.com/share/BAglPc2E_z',
-   },
-   {
-     id: 'reel-01',
-     title: 'Your reel title',
-     category: 'Reflections',
-     duration: 'SHORT VIDEO',
-     poster: '/media/reels/reel-01-cover.jpg', // optional
-     videoSrc: '/media/reels/reel-01.mp4',     // optional muted preview
-     instagramUrl: 'https://www.instagram.com/share/BAglPc2E_z',
-   },
-   {
-     id: 'reel-01',
-     title: 'Your reel title',
-     category: 'Reflections',
-     duration: 'SHORT VIDEO',
-     poster: '/media/reels/reel-01-cover.jpg', // optional
-     videoSrc: '/media/reels/reel-01.mp4',     // optional muted preview
-     instagramUrl: 'https://www.instagram.com/share/BAglPc2E_z',
-   },
-   {
-     id: 'reel-01',
-     title: 'Your reel title',
-     category: 'Reflections',
-     duration: 'SHORT VIDEO',
-     poster: '/media/reels/reel-01-cover.jpg', // optional
-     videoSrc: '/media/reels/reel-01.mp4',     // optional muted preview
-     instagramUrl: 'https://www.instagram.com/share/BAglPc2E_z',
-   },
+  {
+    id: 'reel-01',
+    title: 'A moment to revisit',
+    category: 'Reflections',
+    duration: 'SHORT VIDEO',
+    videoSrc: '/media/reels/reel-01.mp4',
+    instagramUrl: 'https://www.instagram.com/share/BAglPc2E_z',
+  },
 ];
 
 // Each collection becomes a tab. Add lectures to its lectures array.

@@ -92,7 +92,7 @@ export default function OrnamentExperience({ onReplay }) {
       </div>
       <div className="ornament-experience-visual" data-ornament-stage data-reveal>
         <div className="ornament-visual-halo" />
-        <img src="/assets/islamic-circular-ornament.png" alt="Complete circular turquoise, ivory, and gold Islamic floral ornament with a transparent background" loading="lazy" />
+        <img src="/assets/islamic-circular-ornament-optimized.webp" alt="Complete circular turquoise, ivory, and gold Islamic floral ornament with a transparent background" loading="lazy" />
         <span className="ornament-visual-index">A STUDY IN RADIAL SYMMETRY · 001</span>
       </div>
       <div className="ornament-background-mark" aria-hidden="true">۞</div>
